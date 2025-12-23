@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UML Relationship Trainer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .glass { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen flex items-center justify-center p-4">
+
+    <div id="app" class="w-full max-max-w-xl glass rounded-2xl shadow-xl p-8 transition-all duration-300">
+        <!-- Main Menu -->
+        <div id="menu" class="space-y-6">
+            <div class="text-center">
+                <h1 class="text-3xl font-bold text-slate-800">UML Quiz Master</h1>
+                <p class="text-slate-500 mt-2">Master class diagram relationships</p>
+            </div>
+            
+            <div class="grid grid-cols-1 gap-4">
+                <button onclick="startQuiz(1)" class="group p-4 border-2 border-blue-100 hover:border-blue-500 rounded-xl transition-all text-left bg-white shadow-sm">
+                    <span class="block text-lg font-semibold text-blue-600">Mode 1: Remember Types</span>
+                    <span class="text-sm text-slate-500">List all 6 UML relationship types.</span>
+                </button>
+                <button onclick="startQuiz(2)" class="group p-4 border-2 border-indigo-100 hover:border-indigo-500 rounded-xl transition-all text-left bg-white shadow-sm">
+                    <span class="block text-lg font-semibold text-indigo-600">Mode 2: Semantic Meanings</span>
+                    <span class="text-sm text-slate-500">Match relationship types to their "is-a", "has-a" keywords.</span>
+                </button>
+                <button onclick="startQuiz(3)" class="group p-4 border-2 border-purple-100 hover:border-purple-500 rounded-xl transition-all text-left bg-white shadow-sm">
+                    <span class="block text-lg font-semibold text-purple-600">Mode 3: Notation Symbols</span>
+                    <span class="text-sm text-slate-500">Identify the correct visual UML notation.</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Quiz Container -->
+        <div id="quiz-container" class="hidden space-y-6">
+            <div class="flex justify-between items-center border-b pb-4">
+                <h2 id="quiz-title" class="text-xl font-bold text-slate-800"></h2>
+                <button onclick="showMenu()" class="text-slate-400 hover:text-red-500 text-sm font-medium">Exit Quiz</button>
+            </div>
+
+            <div id="quiz-content" class="space-y-4">
+                <!-- Content generated via JS -->
+            </div>
+
+            <div id="quiz-footer" class="flex justify-end pt-4">
+                <button id="submit-btn" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-semibold transition-all shadow-md">
+                    Check Answers
+                </button>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="results" class="hidden text-center space-y-6 animate-in fade-in zoom-in duration-300">
+            <div id="result-icon" class="w-20 h-20 mx-auto bg-green-100 text-green-600 rounded-full flex items-center justify-center text-3xl">
+                🏆
+            </div>
+            <div class="space-y-2">
+                <h2 class="text-2xl font-bold text-slate-800">Quiz Completed!</h2>
+                <p id="score-text" class="text-xl text-slate-600"></p>
+                <div id="feedback-list" class="text-left bg-slate-50 p-4 rounded-lg text-sm space-y-2 max-h-60 overflow-y-auto mt-4"></div>
+            </div>
+            <button onclick="showMenu()" class="w-full bg-slate-800 text-white py-3 rounded-xl font-semibold hover:bg-slate-900 transition-all">
+                Back to Home
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const UML_TYPES = [
+            "Association", "Aggregation", "Composition", 
+            "Inheritance", "Implementation", "Dependency"
+        ].sort();
+
+        const MAPPING = {
+            "Association": "uses-a",
+            "Aggregation": "has-a",
+            "Composition": "strong has-a",
+            "Inheritance": "is-a",
+            "Implementation": "realization",
+            "Dependency": "uses"
+        };
+
+        const ICONS = {
+            "Association": "─────>",
+            "Aggregation": "─────◇",
+            "Composition": "─────◆",
+            "Inheritance": "─────▶",
+            "Implementation": "------▶",
+            "Dependency": "------>"
+        };
+
+        let currentMode = 0;
+        let shuffledTypes = [];
+
+        function showMenu() {
+            document.getElementById('menu').classList.remove('hidden');
+            document.getElementById('quiz-container').classList.add('hidden');
+            document.getElementById('results').classList.add('hidden');
+        }
+
+        function startQuiz(mode) {
+            currentMode = mode;
+            shuffledTypes = [...UML_TYPES].sort(() => Math.random() - 0.5);
+            
+            document.getElementById('menu').classList.add('hidden');
+            document.getElementById('quiz-container').classList.remove('hidden');
+            document.getElementById('results').classList.add('hidden');
+            
+            const content = document.getElementById('quiz-content');
+            const title = document.getElementById('quiz-title');
+            content.innerHTML = '';
+
+            if (mode === 1) {
+                title.innerText = "Type the 6 Relations";
+                for (let i = 0; i < 6; i++) {
+                    content.innerHTML += `
+                        <div class="flex items-center gap-3">
+                            <span class="text-slate-400 font-mono w-4">${i+1}.</span>
+                            <input type="text" class="mode1-input w-full p-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Enter relation name...">
+                        </div>
+                    `;
+                }
+            } else if (mode === 2) {
+                title.innerText = "Match Meanings";
+                shuffledTypes.forEach((type, idx) => {
+                    content.innerHTML += `
+                        <div class="space-y-1">
+                            <label class="text-sm font-semibold text-slate-600">${type}</label>
+                            <input type="text" data-key="${type}" class="mode2-input w-full p-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="e.g., is-a, has-a...">
+                        </div>
+                    `;
+                });
+            } else if (mode === 3) {
+                title.innerText = "Identify Symbols";
+                const iconValues = Object.values(ICONS).sort(() => Math.random() - 0.5);
+                const legend = iconValues.map((icon, i) => `<div class="bg-white p-2 border rounded-md text-center font-mono text-xs"><span class="text-slate-400 mr-2">${i+1}:</span> ${icon}</div>`).join('');
+                
+                content.innerHTML = `
+                    <div class="grid grid-cols-2 gap-2 mb-4">
+                        ${legend}
+                    </div>
+                    <div class="space-y-3">
+                        ${shuffledTypes.map(type => `
+                            <div class="flex items-center justify-between p-3 bg-white border rounded-xl">
+                                <span class="font-medium">${type}</span>
+                                <input type="number" min="1" max="6" data-key="${type}" data-legend='${JSON.stringify(iconValues)}' class="mode3-input w-16 p-2 border rounded text-center focus:ring-2 focus:ring-purple-500" placeholder="#">
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            document.getElementById('submit-btn').onclick = checkAnswers;
+        }
+
+        function checkAnswers() {
+            let correctCount = 0;
+            let feedback = [];
+
+            if (currentMode === 1) {
+                const inputs = Array.from(document.querySelectorAll('.mode1-input')).map(i => i.value.trim().toLowerCase());
+                const lowerTypes = UML_TYPES.map(t => t.toLowerCase());
+                
+                UML_TYPES.forEach(t => {
+                    if (inputs.includes(t.toLowerCase())) {
+                        correctCount++;
+                        feedback.push(`<span class="text-green-600 font-bold">✓</span> ${t}`);
+                    } else {
+                        feedback.push(`<span class="text-red-600 font-bold">✗</span> ${t} (Missed)`);
+                    }
+                });
+            } else if (currentMode === 2) {
+                document.querySelectorAll('.mode2-input').forEach(input => {
+                    const key = input.getAttribute('data-key');
+                    const val = input.value.trim().toLowerCase();
+                    if (val === MAPPING[key].toLowerCase()) {
+                        correctCount++;
+                        feedback.push(`<span class="text-green-600">✓</span> <b>${key}:</b> ${val}`);
+                    } else {
+                        feedback.push(`<span class="text-red-600">✗</span> <b>${key}:</b> ${MAPPING[key]} (You: ${val || 'empty'})`);
+                    }
+                });
+            } else if (currentMode === 3) {
+                document.querySelectorAll('.mode3-input').forEach(input => {
+                    const key = input.getAttribute('data-key');
+                    const idx = parseInt(input.value) - 1;
+                    const legend = JSON.parse(input.getAttribute('data-legend'));
+                    
+                    if (legend[idx] === ICONS[key]) {
+                        correctCount++;
+                        feedback.push(`<span class="text-green-600">✓</span> <b>${key}:</b> ${ICONS[key]}`);
+                    } else {
+                        feedback.push(`<span class="text-red-600">✗</span> <b>${key}:</b> ${ICONS[key]}`);
+                    }
+                });
+            }
+
+            showResults(correctCount, feedback);
+        }
+
+        function showResults(score, feedback) {
+            document.getElementById('quiz-container').classList.add('hidden');
+            document.getElementById('results').classList.remove('hidden');
+            
+            document.getElementById('score-text').innerText = `${score} out of 6 correct`;
+            document.getElementById('feedback-list').innerHTML = feedback.join('<br>');
+            document.getElementById('result-icon').innerText = score === 6 ? '🔥' : score > 3 ? '👍' : '📚';
+        }
+    </script>
+</body>
+</html>
